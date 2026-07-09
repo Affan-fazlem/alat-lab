@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistem peminjaman alat laboratorium kimia sederhana">
+  <title>Peminjaman Alat Laboratorium Kimia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <div>
+        <h1>Laboratorium Kimia</h1>
+        <p>Sistem Peminjaman Alat</p>
+      </div>
+      <div class="connection" id="connectionStatus">Memeriksa server...</div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="container nav-content">
+      <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+      <button class="nav-btn" data-page="ruangan">Data Ruangan</button>
+      <button class="nav-btn" data-page="barang">Data Barang</button>
+      <button class="nav-btn" data-page="peminjaman">Data Peminjaman</button>
+    </div>
+  </nav>
+
+  <main class="container main">
+    <section id="dashboard" class="page active">
+      <div class="page-heading">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Ringkasan data peminjaman alat laboratorium.</p>
+        </div>
+        <button class="btn secondary" id="refreshDashboard">Muat Ulang</button>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card">
+          <span>Jumlah Ruangan</span>
+          <strong id="summaryRuangan">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Jenis Barang</span>
+          <strong id="summaryBarang">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Stok Tersedia</span>
+          <strong id="summaryTersedia">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Sedang Dipinjam</span>
+          <strong id="summaryDipinjam">0</strong>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>Peminjaman Terbaru</h3>
+          <p>Lima transaksi terakhir dari database.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Peminjam</th>
+                <th>NIM</th>
+                <th>Barang</th>
+                <th>Jumlah</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardPeminjamanBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ruangan" class="page">
+      <div class="page-heading">
+        <div>
+          <h2>Data Ruangan</h2>
+          <p>Kelola nama ruangan dan lokasi laboratorium.</p>
+        </div>
+        <button class="btn primary" data-open-form="ruanganFormPanel">+ Tambah Ruangan</button>
+      </div>
+
+      <div id="ruanganFormPanel" class="form-panel hidden">
+        <form id="ruanganForm">
+          <input type="hidden" id="ruanganId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nama_ruangan">Nama Ruangan</label>
+              <input type="text" id="nama_ruangan" maxlength="50" required>
+            </div>
+            <div class="form-group">
+              <label for="lokasi">Lokasi</label>
+              <input type="text" id="lokasi" maxlength="100">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Simpan</button>
+            <button class="btn secondary" type="button" data-close-form="ruanganFormPanel">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="search" id="searchRuangan" placeholder="Cari ruangan...">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Ruangan</th>
+                <th>Lokasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ruanganBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="barang" class="page">
+      <div class="page-heading">
+        <div>
+          <h2>Data Barang</h2>
+          <p>Kelola stok, kondisi, status, dan lokasi barang.</p>
+        </div>
+        <button class="btn primary" data-open-form="barangFormPanel">+ Tambah Barang</button>
+      </div>
+
+      <div id="barangFormPanel" class="form-panel hidden">
+        <form id="barangForm">
+          <input type="hidden" id="barangId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nama_barang">Nama Barang</label>
+              <input type="text" id="nama_barang" maxlength="100" required>
+            </div>
+            <div class="form-group">
+              <label for="kode_barang">Kode Barang</label>
+              <input type="text" id="kode_barang" maxlength="20" required>
+            </div>
+            <div class="form-group">
+              <label for="barang_id_ruangan">Ruangan</label>
+              <select id="barang_id_ruangan" required></select>
+            </div>
+            <div class="form-group">
+              <label for="jumlah_total">Jumlah Total</label>
+              <input type="number" id="jumlah_total" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="jumlah_tersedia">Jumlah Tersedia</label>
+              <input type="number" id="jumlah_tersedia" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="kondisi">Kondisi</label>
+              <select id="kondisi" required>
+                <option>Baik</option>
+                <option>Rusak Ringan</option>
+                <option>Rusak Berat</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="status">Status</label>
+              <select id="status" required>
+                <option>Tersedia</option>
+                <option>Tidak Tersedia</option>
+                <option>Dalam Perbaikan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Simpan</button>
+            <button class="btn secondary" type="button" data-close-form="barangFormPanel">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="search" id="searchBarang" placeholder="Cari barang...">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th>Ruangan</th>
+                <th>Total</th>
+                <th>Tersedia</th>
+                <th>Kondisi</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="barangBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="peminjaman" class="page">
+      <div class="page-heading">
+        <div>
+          <h2>Data Peminjaman</h2>
+          <p>Kelola peminjaman dan pengembalian barang.</p>
+        </div>
+        <button class="btn primary" data-open-form="peminjamanFormPanel">+ Tambah Peminjaman</button>
+      </div>
+
+      <div id="peminjamanFormPanel" class="form-panel hidden">
+        <form id="peminjamanForm">
+          <input type="hidden" id="peminjamanId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="peminjaman_id_barang">Barang</label>
+              <select id="peminjaman_id_barang" required></select>
+            </div>
+            <div class="form-group">
+              <label for="nama_peminjam">Nama Peminjam</label>
+              <input type="text" id="nama_peminjam" maxlength="100" required>
+            </div>
+            <div class="form-group">
+              <label for="nim">NIM</label>
+              <input type="text" id="nim" maxlength="20" required>
+            </div>
+            <div class="form-group">
+              <label for="tanggal_pinjam">Tanggal Pinjam</label>
+              <input type="date" id="tanggal_pinjam" required>
+            </div>
+            <div class="form-group">
+              <label for="tanggal_kembali">Tanggal Kembali</label>
+              <input type="date" id="tanggal_kembali">
+            </div>
+            <div class="form-group">
+              <label for="jumlah_pinjam">Jumlah Pinjam</label>
+              <input type="number" id="jumlah_pinjam" min="1" required>
+            </div>
+            <div class="form-group">
+              <label for="status_peminjaman">Status</label>
+              <select id="status_peminjaman" required>
+                <option>Dipinjam</option>
+                <option>Dikembalikan</option>
+                <option>Terlambat</option>
+                <option>Dibatalkan</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="keterangan">Keterangan</label>
+              <textarea id="keterangan" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Simpan</button>
+            <button class="btn secondary" type="button" data-close-form="peminjamanFormPanel">Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input type="search" id="searchPeminjaman" placeholder="Cari peminjaman...">
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Barang</th>
+                <th>Peminjam</th>
+                <th>NIM</th>
+                <th>Tgl. Pinjam</th>
+                <th>Tgl. Kembali</th>
+                <th>Jumlah</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="peminjamanBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Laboratorium Kimia</p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
